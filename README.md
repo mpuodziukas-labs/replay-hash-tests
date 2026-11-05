@@ -2,6 +2,8 @@
 
 Proves: a seeded pipeline replays bit-for-bit identically across two independent processes, checked by hashing every output. Verify in 60s: `python3 replay.py`
 
+Where this fits: NIST SP 800-53 Rev. 5 family System and Information Integrity (family name only, no control text claimed). Sources in SOURCES.md.
+
 A clone-and-run demonstration of **deterministic replay testing**: generate a seeded synthetic corpus of **47,312** records, run each through a deterministic transformation pipeline, SHA-256 every record together with its output, and compare two independent runs position by position (divergence = 0).
 
 ```
