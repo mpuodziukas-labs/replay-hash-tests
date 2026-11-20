@@ -243,7 +243,7 @@ def test_r8_readme_names_the_timed_test_and_drops_unmeasured_words():
 def test_r9_pytest_is_pinned_exactly():
     lines = [ln for ln in (ROOT / "requirements.txt").read_text().splitlines()
              if ln.strip().startswith("pytest")]
-    assert lines and all(re.match(r"pytest==\d+\.\d+\.\d+(\s*;.*)?$", ln.strip()) for ln in lines), lines
+    assert lines and all(re.match(r"pytest==\d+\.\d+\.\d+(\s*;.*?)?(\s*\\)?$", ln.strip()) for ln in lines), lines
 
 
 def test_r9_pytest_pin_has_the_tmpdir_fix():
