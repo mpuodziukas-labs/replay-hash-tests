@@ -84,3 +84,5 @@ The corpus root hash (`corpus_hash`) is a SHA-256 over the ordered list of per-r
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+Requirements: Python 3, pytest
