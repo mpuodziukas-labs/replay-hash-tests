@@ -1,6 +1,6 @@
 # replay-hash-tests
 
-Proves: a seeded pipeline replays bit-for-bit identically across two independent processes, checked by hashing every output. Verify in 60s: `python3 replay.py`
+Proves: this seeded synthetic pipeline replays bit-for-bit identically across two independent processes on one machine, checked by hashing every output. Verify in 60s: `python3 replay.py`
 
 Where this fits: NIST SP 800-53 Rev. 5 family System and Information Integrity (family name only, no control text claimed). Sources in SOURCES.md.
 
@@ -31,10 +31,13 @@ The 60 second bound is asserted, not assumed: `tests/test_hostile.py::test_cli_w
 Tests and mutation check:
 
 ```bash
-pip install --require-hashes -r requirements.txt
+python3 -m venv .venv && . .venv/bin/activate
+python3 -m pip install --require-hashes -r requirements.txt
 python3 -m pytest -q
 python3 mutants.py
 ```
+
+`requirements.txt` is committed and locks pytest and every transitive dependency by SHA-256 hash.
 
 `mutants.py` breaks `replay.py` in 6 known ways, on a temporary copy, and requires the test suite to fail each time. It exits 0 only if the control run passes and all 6 mutants are killed.
 
@@ -55,13 +58,13 @@ The corpus root hash (`corpus_hash`) is a SHA-256 over the ordered list of per-r
 
 ## What this is and is not
 
-- It is a runnable proof that a seeded pipeline produces identical, hash-verified output across independent runs.
+- It is a runnable proof that this seeded pipeline produces identical, hash-verified output across two runs on one machine. It says nothing about seeded pipelines in general.
 - It is not a production deployment, not a log of a real workload, and not built from any external data. The corpus is generated from the fixed seed `0xC0FFEE` by `replay.py`.
 
 ## Reproducibility notes
 
 - Seed: `0xC0FFEE` (pinned in `replay.py`).
-- The pipeline is integer-only with canonical serialization, designed to give the same corpus hash on any platform. CI runs the harness and tests on CPython 3.10 to 3.12 on Linux only, so other operating systems are untested here.
+- The pipeline is integer-only with canonical serialization, intended to give the same corpus hash on any platform. That is untested off Linux (see Limitations). CI runs the harness and tests on CPython 3.10 to 3.12 on Linux only, so other operating systems are untested here.
 - Tamper-evidence: `replay.py`, `REFERENCE` and the tests pin the expected corpus hash. A change that re-pins the hash in the same pull request is caught by `check_reference.py`, run in CI against the value on the base branch: it fails unless a commit message carries a `REFERENCE-CHANGE:` line.
 
 ## Honesty Statement
