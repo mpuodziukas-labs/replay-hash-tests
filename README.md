@@ -1,6 +1,6 @@
 # replay-hash-tests
 
-Proves: this seeded synthetic pipeline replays bit-for-bit identically across two independent processes on one machine, checked by hashing every output. Verify in 60s: `python3 replay.py`
+Shows: this seeded synthetic pipeline replays bit-for-bit identically across two independent processes on one machine, checked by hashing every output. Run it in 60s: `python3 replay.py`
 
 Where this fits: NIST SP 800-53 Rev. 5 family System and Information Integrity (family name only, no control text claimed). Sources in SOURCES.md.
 
