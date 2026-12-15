@@ -14,6 +14,14 @@ A clone-and-run demonstration of **deterministic replay testing**: generate a se
 
 A pipeline that is supposed to give the same answer every time can quietly drift: a clock read, a float, an unordered set, a changed rule. This repo shows how to catch that drift before customers or money are hit, by hashing every output and failing when two runs of the same input differ by even one bit.
 
+## Quickstart
+
+```sh
+make test
+```
+
+`make selftest` runs the planted-bug check: each planted bug must make the tests fail.
+
 ## Run it in 60 seconds
 
 ```bash
