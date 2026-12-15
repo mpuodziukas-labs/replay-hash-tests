@@ -82,6 +82,26 @@ The corpus root hash (`corpus_hash`) is a SHA-256 over the ordered list of per-r
 - Every number in this README is printed by `python3 replay.py` or asserted in the tests: 47,312 records, 0 divergence and the corpus hash.
 - "Hash-verified" means the SHA-256 values match across two runs here and match the value pinned in the tests. It is not an external audit.
 
+## Prior art
+
+- Reproducible Builds project: practices and tooling for getting bit-identical build output from the same source.
+- diffoscope: shows exactly where two build outputs differ, down to file and byte level.
+- Bazel: a build system that aims for hermetic, repeatable builds and caches results by content hash.
+
+What this adds: a small seeded pipeline hashed record by record, a second replay in a separate process with a different hash seed and time zone, and a pinned corpus hash whose change needs a visible re-pin.
+
+## Failure modes
+
+Limits first: this covers one pure, integer-only pipeline on one machine, so it says nothing about models, networks or concurrent code.
+
+| How this breaks | How the repo notices | What it does not catch |
+|---|---|---|
+| The pipeline reads hidden process state (hash order, time zone, a cache) | `tests/test_hostile.py::test_r3_process_dependent_pipeline_fails_determinism`; the separate-process replay in `python3 replay.py` | State that only differs across operating systems or Python builds |
+| The pipeline logic changes but stays deterministic | `tests/test_redteam.py::test_deterministic_but_changed_pipeline_fails_pinned_hash`; 6 mutants in `make mutants` (`mutants killed: 6/6`) | A change that also re-pins the hash with a `REFERENCE-CHANGE:` line |
+| Two different values hash the same, or NaN slips in | `tests/test_hostile.py::test_r4_bool_int_str_float_none_all_differ` and `test_r5_non_finite_float_refused` | Encodings of types the pipeline never produces |
+| An edited input is discarded by the transform and goes unseen | `tests/test_hostile.py::test_r1_record_hash_binds_input_to_output` | None noted beyond hash collisions |
+| A failed check exits 0 | `tests/test_redteam.py::test_divergence_exits_nonzero_even_under_O` and `tests/test_hostile.py::test_r6_closed_stdout_exits_nonzero` | A caller that ignores the exit code |
+
 ## Limitations
 
 - The corpus is synthetic. It shows the property of deterministic replay, not the behavior of any specific production system.
