@@ -1,0 +1,4 @@
+framework	control_id	gate	title
+NIST-800-53r5	SI-7	replay	Software, Firmware, and Information Integrity
+NIST-AI-RMF	MEASURE 2.5	replay	AI systems evaluated for trustworthy characteristics
+NIST-800-53r5	SA-11	test	Developer Testing and Evaluation

@@ -171,7 +171,8 @@ def test_readme_hash_lines_match_real_output():
     real = _cli().stdout.strip()
     text = (ROOT / "README.md").read_text(encoding="utf-8")
     lines = [ln for ln in text.splitlines() if "deterministic replays |" in ln]
-    assert len(lines) == 2
-    assert all(ln.strip() == real for ln in lines)
+    outside = re.sub(r"<!-- if-then:begin.*?<!-- if-then:end -->", "", text, flags=re.S)
+    assert len([ln for ln in outside.splitlines() if "deterministic replays |" in ln]) == 2
+    assert all(ln.strip() == real for ln in lines)  # the first-screen block's copy must match too
     assert set(re.findall(r"corpus_hash=([0-9a-f]+)", text)) == {PINNED}
     assert text.count("47,312") >= 3

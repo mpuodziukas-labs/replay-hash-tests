@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-16
+
+- docs: first-screen if/then block, control map with OSCAL file, plainer README prose
+
 ## Unreleased
 - docs: decisions, prior art and failure modes (2026-12-16)
 - docs: quickstart and selftest entry point

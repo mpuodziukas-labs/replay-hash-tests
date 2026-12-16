@@ -2,9 +2,27 @@
 
 Shows: this seeded synthetic pipeline replays bit-for-bit identically across two independent processes on one machine, checked by hashing every output. Run it in 60s: `python3 replay.py`
 
+<!-- if-then:begin sha=21f3dd40 -->
+Replays a synthetic record corpus twice and fails on any hash divergence between the runs.
+
+| if | then | expect |
+|---|---|---|
+| you want to see the replay finish with zero divergence; no planted exit 1 demo exists, so this is the oracle with exit 0 | run `python3 replay.py` | exit 0, last lines below |
+
+```text
+47,312 deterministic replays | 0 divergence | corpus_hash=3e806db2c4978dfae932b98d3d2dfbcbc76cd4f48f5b29b6181be9eb531167a8
+```
+
+| caught | limit |
+|---|---|
+| 47,312 synthetic records replayed deterministically; 0 divergence; corpus hash prefix 3e806db2 | Shows reproducibility of a pure pipeline, not a claim about any nondeterministic component. |
+
+Exit 0 means these checks passed on this repo's own cases. It does not grade any other result.
+<!-- if-then:end -->
+
 Where this fits: NIST SP 800-53 Rev. 5 family System and Information Integrity (family name only, no control text claimed). Sources in SOURCES.md.
 
-A clone-and-run demonstration of **deterministic replay testing**: generate a seeded synthetic corpus of **47,312** records, run each through a deterministic transformation pipeline, SHA-256 every record together with its output, and compare two independent runs position by position (divergence = 0).
+A clone-and-run demonstration of **deterministic replay testing**. It generates a seeded synthetic corpus of **47,312** records and runs each through a deterministic transformation pipeline. It hashes every record together with its output using SHA-256. It compares two independent runs position by position (divergence = 0).
 
 ```
 47,312 deterministic replays | 0 divergence | corpus_hash=3e806db2c4978dfae932b98d3d2dfbcbc76cd4f48f5b29b6181be9eb531167a8
@@ -12,7 +30,7 @@ A clone-and-run demonstration of **deterministic replay testing**: generate a se
 
 ## Business problem
 
-A pipeline that is supposed to give the same answer every time can quietly drift: a clock read, a float, an unordered set, a changed rule. This repo shows how to catch that drift before customers or money are hit, by hashing every output and failing when two runs of the same input differ by even one bit.
+A pipeline that is supposed to give the same answer every time can quietly drift. Examples include a clock read, a float, an unordered set, a changed rule. This repo shows how to catch that drift before customers or money are hit. It hashes every output and fails when two runs of the same input differ by even one bit.
 
 ## Quickstart
 
@@ -51,7 +69,7 @@ python3 mutants.py
 
 ## Interface
 
-`python3 replay.py` takes no arguments. Exit codes: `0` = all checks held and the line above was written to stdout; `1` = a check failed (reasons on stderr); `2` = arguments were given. The harness fails if the corpus is not 47,312 records, if the two runs diverge, if the corpus hash is not the pinned value, or if it cannot write its result line. These are plain `if` statements, so `python -O` cannot skip them.
+`python3 replay.py` takes no arguments. Exit codes: `0` = all checks held and the line above was written to stdout. `1` = a check failed (reasons on stderr). `2` = arguments were given. The harness fails if the corpus is not 47,312 records or if the two runs diverge. It also fails if the corpus hash is not the pinned value or if it cannot write its result line. These are plain `if` statements, so `python -O` cannot skip them.
 
 ## How it works
 
@@ -62,7 +80,7 @@ python3 mutants.py
 | Hashing | `hash_record()` SHA-256s each input record together with its output, in a type-tagged canonical encoding | Stable bytes; an int is never a str, a tuple is never a list, NaN and Infinity are refused |
 | Verification | Replay A runs in-process; replay B runs in a separate process with a different `PYTHONHASHSEED` and `TZ`; compared position by position | `count_divergences()` must return 0; corpus roots must match |
 
-The corpus root hash (`corpus_hash`) is a SHA-256 over the ordered list of per-record hashes: one fingerprint for the whole corpus. Because each per-record hash covers the input as well as the output, editing a generated input moves the root even when the transform would discard the edit. Empty runs are refused.
+The corpus root hash (`corpus_hash`) is a SHA-256 over the ordered list of per-record hashes: one fingerprint for the whole corpus. Each per-record hash covers the input as well as the output. So editing a generated input moves the root even when the transform would discard the edit. Empty runs are refused.
 
 ## What this is and is not
 
@@ -73,7 +91,7 @@ The corpus root hash (`corpus_hash`) is a SHA-256 over the ordered list of per-r
 
 - Seed: `0xC0FFEE` (pinned in `replay.py`).
 - The pipeline is integer-only with canonical serialization, intended to give the same corpus hash on any platform. That is untested off Linux (see Limitations). CI runs the harness and tests on CPython 3.10 to 3.12 on Linux only, so other operating systems are untested here.
-- Tamper-evidence: `replay.py`, `REFERENCE` and the tests pin the expected corpus hash. A change that re-pins the hash in the same pull request is caught by `check_reference.py`, run in CI against the value on the base branch: it fails unless a commit message carries a `REFERENCE-CHANGE:` line.
+- Tamper-evidence: `replay.py`, `REFERENCE` and the tests pin the expected corpus hash. `check_reference.py` catches a change that re-pins the hash in the same pull request. It runs in CI against the value on the base branch and fails unless a commit message carries a `REFERENCE-CHANGE:` line.
 
 ## Honesty Statement
 
@@ -88,7 +106,7 @@ The corpus root hash (`corpus_hash`) is a SHA-256 over the ordered list of per-r
 - diffoscope: shows exactly where two build outputs differ, down to file and byte level.
 - Bazel: a build system that aims for hermetic, repeatable builds and caches results by content hash.
 
-What this adds: a small seeded pipeline hashed record by record, a second replay in a separate process with a different hash seed and time zone, and a pinned corpus hash whose change needs a visible re-pin.
+What this adds: a small seeded pipeline hashed record by record. It adds a second replay in a separate process with a different hash seed and time zone. It adds a pinned corpus hash whose change needs a visible re-pin.
 
 ## Failure modes
 
@@ -105,9 +123,9 @@ Limits first: this covers one pure, integer-only pipeline on one machine, so it 
 ## Limitations
 
 - The corpus is synthetic. It shows the property of deterministic replay, not the behavior of any specific production system.
-- "Determinism" here means reproducibility of a pure pipeline, not a claim about any nondeterministic component such as a model, a network service or a concurrent system.
+- "Determinism" here means reproducibility of a pure pipeline. It is not a claim about any nondeterministic component such as a model, a network service or a concurrent system.
 - Cross-platform identity relies on the pipeline being integer-only and using canonical serialization. Floating-point math, set or dict ordering dependence, or locale-sensitive formatting could break it. This repo avoids all of those.
-- State kept inside one process, such as a module-level cache, repeats in every replay inside it. The second replay runs in its own process, so such state no longer hides, but the test varies hash seed and time zone on one machine only.
+- State kept inside one process, such as a module-level cache, repeats in every replay inside it. The second replay runs in its own process, so such state no longer hides. But the test varies hash seed and time zone on one machine only.
 - The harness does not exercise distributed or concurrent replay.
 - The pin check is a speed bump, not a lock. A pull request author can add a `REFERENCE-CHANGE:` line, and anyone with write access to the base branch can move `REFERENCE` outright. The line makes a re-pin visible to a reviewer; it does not make it impossible.
 - The second replay runs on the same machine. It differs in hash seed and time zone only, not in operating system or Python build.
